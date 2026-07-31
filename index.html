@@ -67,6 +67,10 @@
   .rest .rm{font-size:.76rem;margin-top:3px;color:var(--azul2)}
   .estrella{color:var(--ocre);font-size:.8rem}
   .nota{background:#fdf6e9;border-left:4px solid var(--ocre);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.82rem;margin-top:10px;color:#6a5a35}
+  .pbar{background:linear-gradient(135deg,var(--ocre),var(--ocre2));color:#fff;border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;display:none;align-items:center;gap:10px;font-size:.85rem}
+  .pbar button{margin-left:auto;background:rgba(255,255,255,.28);border:none;color:#fff;padding:7px 11px;border-radius:14px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .gmaps{display:block;text-align:center;background:var(--azul2);color:#fff;text-decoration:none;border-radius:var(--radius);padding:13px;font-size:.92rem;font-weight:700;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .gmaps:active{transform:scale(.98)}
 
   /* Costes */
   select{width:100%;padding:14px;border-radius:var(--radius);border:2px solid var(--azul2);font-size:1rem;background:#fff;color:var(--azul);font-weight:600;margin-bottom:14px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%232c5f8a' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
@@ -112,8 +116,18 @@
 
 <main>
 
+<div class="pbar" id="perfilBar"><span id="pbTxt"></span><button onclick="verGeneral()">Visi&oacute;n general del camino</button></div>
+
 <!-- ============ INICIO ============ -->
 <section id="v-inicio" class="vista activa">
+  <div class="card" id="bienvenida">
+    <h3>&#128075; Bienvenido, &iquest;qui&eacute;n eres?</h3>
+    <select id="selPerfil" onchange="eligePerfil(this.value)">
+      <option value="">Elige tu nombre&hellip;</option>
+    </select>
+    <p class="mini">Al elegir tu nombre ver&aacute;s <b>tu camino</b>: tus etapas, tus costes y tus alojamientos. Si no eliges nadie, ver&aacute;s la visi&oacute;n general del grupo.</p>
+  </div>
+  <div id="miResumen"></div>
   <div class="hero">
     <div class="big">&iexcl;Buen Camino, peregrinos!</div>
     <div style="font-size:.82rem;opacity:.9;margin-top:4px">Caminha &rarr; Santiago de Compostela</div>
@@ -323,6 +337,24 @@ const MATERIAL = {
   'Documentaci&oacute;n':['DNI','Tarjeta sanitaria','Pl&aacute;stico herm&eacute;tico para documentos']
 };
 
+// Ruta de Google Maps por etapa (a pie)
+const MAPS = {
+  1:['Caminha, Portugal','Porto Moug&aacute;s, Oia, Pontevedra'],
+  2:['Porto Moug&aacute;s, Oia, Pontevedra','A Ramallosa, Nigr&aacute;n'],
+  3:['A Ramallosa, Nigr&aacute;n','Playa de Samil, Vigo'],
+  4:['Playa de Samil, Vigo','Redondela'],
+  5:['Redondela','Pontevedra'],
+  6:['Pontevedra','Caldas de Reis'],
+  7:['Caldas de Reis','Padr&oacute;n'],
+  8:['Padr&oacute;n','Catedral de Santiago de Compostela']
+};
+function gmaps(n){
+  const t=document.createElement('textarea');
+  t.innerHTML=MAPS[n][0]; const o=t.value;
+  t.innerHTML=MAPS[n][1]; const d=t.value;
+  return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(o)+'&destination='+encodeURIComponent(d)+'&travelmode=walking';
+}
+
 /* ==================== NAVEGACIÓN ==================== */
 const TITULOS = {inicio:['Camino de Santiago 2026','Ruta de la Costa Portuguesa &middot; 25 Sept &ndash; 4 Oct 2026'],
   etapas:['Etapas','8 etapas &middot; 160,5 km'], 'etapa-detalle':['Etapa','Detalle'],
@@ -355,14 +387,69 @@ window.onhashchange = () => {
 const eur = x => x.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' &euro;';
 const noche = id => NOCHES.find(x=>x.id===id);
 
+// PERFIL PERSONAL
+let PERFIL = null;
+try{ const _p=localStorage.getItem('camino_perfil'); if(_p!==null&&_p!=='') PERFIL=+_p; }catch(e){}
+const NPREV = {1:'n25',2:'n26',3:'n27',4:'n28',5:'n29',6:'n30',7:'n1',8:'n2'};
+function etapasPersona(p){
+  return ETAPAS.filter(e=> p.noches.includes(e.nocheId) && p.noches.includes(NPREV[e.n])).map(e=>e.n);
+}
+function eligePerfil(v){
+  PERFIL = (v===''||v==null) ? null : +v;
+  try{ PERFIL==null ? localStorage.removeItem('camino_perfil') : localStorage.setItem('camino_perfil', String(PERFIL)); }catch(e){}
+  aplicaPerfil();
+}
+function verGeneral(){ eligePerfil(''); ir('inicio'); }
+function aplicaPerfil(){
+  const bar=document.getElementById('perfilBar'), bien=document.getElementById('bienvenida'), mr=document.getElementById('miResumen');
+  document.getElementById('selPerfil').value = PERFIL==null?'':String(PERFIL);
+  if(PERFIL==null){
+    bar.style.display='none'; bien.style.display='block'; mr.innerHTML='';
+    TITULOS.etapas=['Etapas','8 etapas &middot; 160,5 km'];
+    TITULOS.alojamientos=['Alojamientos','9 noches &middot; Caminha &rarr; Santiago'];
+    TITULOS.inicio=['Camino de Santiago 2026','Ruta de la Costa Portuguesa &middot; 25 Sept &ndash; 4 Oct 2026'];
+  } else {
+    const p=PERSONAS[PERFIL], mias=etapasPersona(p);
+    const km=ETAPAS.filter(e=>mias.includes(e.n)).reduce((t,e)=>t+e.km,0);
+    bar.style.display='flex';
+    document.getElementById('pbTxt').innerHTML='&#128100; Tu camino &middot; <b>'+p.n+'</b>';
+    bien.style.display='none';
+    mr.innerHTML=`<div class="card"><h3>&#128075; Hola, ${p.n} &mdash; tu camino</h3>
+      <div class="fila"><span class="izq">Tus fechas</span><span class="der">${p.lleg} &rarr; ${p.sal}</span></div>
+      <div class="fila"><span class="izq">C&oacute;mo llegas</span><span class="der" style="max-width:62%">${p.via}</span></div>
+      <div class="fila"><span class="izq">Tus etapas</span><span class="der">${mias.length? mias.length+' (de la '+mias[0]+' a la '+mias[mias.length-1]+')':'&mdash;'}</span></div>
+      <div class="fila"><span class="izq">Tus kil&oacute;metros</span><span class="der">${km.toLocaleString('es-ES',{maximumFractionDigits:1})} km</span></div>
+      <div class="fila"><span class="izq">Tus noches</span><span class="der">${p.noches.length}</span></div>
+      <div class="fila"><span class="izq">Tu coste de alojamiento</span><span class="der" style="color:var(--azul)">${eur(p.total)}</span></div>
+      ${p.extra?`<div class="nota">${p.extra}</div>`:''}</div>`;
+    TITULOS.etapas=['Tus etapas',mias.length+' etapas &middot; '+km.toLocaleString('es-ES',{maximumFractionDigits:1})+' km'];
+    TITULOS.alojamientos=['Tus alojamientos',p.noches.length+' noches'];
+    TITULOS.inicio=['Camino de Santiago 2026','Tu camino, '+p.n];
+  }
+  pintaEtapas(); pintaAloj();
+  const sel=document.getElementById('selPersona');
+  if(PERFIL!=null) sel.value=String(PERFIL);
+  pintaCoste();
+  if(document.getElementById('v-'+vistaActual).classList.contains('activa')){
+    document.getElementById('hTitulo').innerHTML=TITULOS[vistaActual][0];
+    document.getElementById('hSub').innerHTML=TITULOS[vistaActual][1];
+  }
+}
+
 // ETAPAS
 function pintaEtapas(){
-  let h = `<div class="etapa-item" onclick="detalle(0)">
+  const p = PERFIL!=null ? PERSONAS[PERFIL] : null;
+  const mias = p ? etapasPersona(p) : null;
+  let h = '';
+  if(!p || p.noches.includes('n25')){
+    h += `<div class="etapa-item" onclick="detalle(0)">
     <div class="enum n0">0</div>
     <div class="einfo"><div class="ruta">Llegada a Caminha</div>
     <div class="meta">Vie 25 sep &middot; Noche en Palacete Villa Idalina</div></div>
     <div class="flecha">&rsaquo;</div></div>`;
+  }
   ETAPAS.forEach(e=>{
+    if(mias && !mias.includes(e.n)) return;
     h += `<div class="etapa-item" onclick="detalle(${e.n})">
       <div class="enum">${e.n}</div>
       <div class="einfo"><div class="ruta">${e.desde} &rarr; ${e.hasta}</div>
@@ -370,6 +457,7 @@ function pintaEtapas(){
       <div class="kmbar"><div style="width:${(e.km/24.4*100).toFixed(0)}%"></div></div></div>
       <div class="flecha">&rsaquo;</div></div>`;
   });
+  if(p && !mias.length) h += `<div class="card"><p style="font-size:.85rem;color:#555">Seg&uacute;n el plan no caminas ninguna etapa completa. Consulta la visi&oacute;n general para ver todas.</p></div>`;
   document.getElementById('listaEtapas').innerHTML = h;
 }
 
@@ -391,6 +479,7 @@ function detalle(n){
       </div>
       <div style="font-size:.8rem;color:var(--gris);margin-bottom:10px">Fin de etapa: <b style="color:var(--texto)">${e.fin}</b></div>
       <p class="desc">${e.desc}</p></div>
+      <a class="gmaps" target="_blank" rel="noopener" href="${gmaps(n)}">&#128506;&#65039; Ver ruta en Google Maps</a>
       ${cardAloj(a)}
       <div class="bloque-tit">&#127860; Restaurantes recomendados</div><div class="card">`;
     e.rest.forEach(r=>{ h += `<div class="rest"><div class="rn">${r.n}</div>${r.d?`<div class="rd">${r.d}</div>`:''}${r.r?`<div class="rm"><span class="estrella">&#9733;</span> ${r.r}</div>`:''}</div>`; });
@@ -415,9 +504,11 @@ function cardAloj(a){
 
 // COSTES
 function pintaSelector(){
-  const s = document.getElementById('selPersona');
-  PERSONAS.forEach((p,i)=>{ const o=document.createElement('option'); o.value=i; o.innerHTML=p.n; s.appendChild(o); });
-  pintaCoste();
+  const s = document.getElementById('selPersona'), s2 = document.getElementById('selPerfil');
+  PERSONAS.forEach((p,i)=>{
+    const o=document.createElement('option'); o.value=i; o.innerHTML=p.n; s.appendChild(o);
+    const o2=document.createElement('option'); o2.value=i; o2.innerHTML=p.n; s2.appendChild(o2);
+  });
 }
 function pintaCoste(){
   const i = document.getElementById('selPersona').value;
@@ -463,8 +554,10 @@ function pintaLog(){
 
 // ALOJAMIENTOS
 function pintaAloj(){
+  const p = PERFIL!=null ? PERSONAS[PERFIL] : null;
   let h='';
   NOCHES.forEach((a,idx)=>{
+    if(p && !p.noches.includes(a.id)) return;
     const tag = a.estado.startsWith('PAGADO') ? `<span class="tag pag">${a.estado}</span>` : `<span class="tag ok">${a.estado}</span>`;
     h += `<div class="card"><h3>Noche ${idx} &middot; ${a.fecha} &mdash; ${a.lugar}</h3>
       <div style="margin-bottom:6px"><b style="font-size:.95rem">${a.hotel}</b> ${tag}</div>
@@ -508,7 +601,7 @@ function pintaResumen(){
 }
 
 /* init */
-pintaEtapas(); pintaSelector(); pintaLog(); pintaAloj(); pintaMaterial(); pintaResumen();
+pintaSelector(); pintaLog(); pintaMaterial(); pintaResumen(); aplicaPerfil();
 if(location.hash && TITULOS[location.hash.slice(1)]) ir(location.hash.slice(1), false);
 </script>
 </body>
