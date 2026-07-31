@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a3a5c">
+<title>Camino de Santiago 2026</title>
+<style>
+  :root{
+    --azul:#1a3a5c; --azul2:#2c5f8a; --ocre:#e8a33d; --ocre2:#c9862a;
+    --fondo:#f4f1ea; --card:#ffffff; --texto:#2b2b2b; --gris:#7a7a72;
+    --verde:#3d8b5f; --rojo:#c05252; --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--fondo);color:var(--texto);min-height:100vh;padding-bottom:70px}
+  header{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  header h1{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px}
+  header .sub{font-size:.75rem;opacity:.85;margin-top:2px}
+  .back{background:rgba(255,255,255,.18);border:none;color:#fff;font-size:.85rem;padding:6px 12px;border-radius:20px;margin-bottom:8px;display:none;cursor:pointer}
+  .concha{font-size:1.3rem}
+  main{padding:16px;max-width:640px;margin:0 auto}
+  .vista{display:none}
+  .vista.activa{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* Menú inicial */
+  .hero{background:linear-gradient(135deg,var(--azul),var(--azul2));border-radius:var(--radius);color:#fff;padding:22px 18px;margin-bottom:16px;text-align:center}
+  .hero .big{font-size:1.35rem;font-weight:800}
+  .hero .datos{display:flex;justify-content:center;gap:18px;margin-top:12px;font-size:.8rem}
+  .hero .datos b{display:block;font-size:1.15rem;color:var(--ocre)}
+  .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mbtn{background:var(--card);border:none;border-radius:var(--radius);padding:20px 12px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.08);cursor:pointer;font-family:inherit}
+  .mbtn:active{transform:scale(.97)}
+  .mbtn .ico{font-size:1.9rem;display:block;margin-bottom:8px}
+  .mbtn .tit{font-weight:700;font-size:.95rem;color:var(--azul)}
+  .mbtn .des{font-size:.72rem;color:var(--gris);margin-top:3px}
+
+  .card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+  .card h3{color:var(--azul);font-size:1rem;margin-bottom:8px}
+  .fila{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:.88rem}
+  .fila:last-child{border-bottom:none}
+  .fila .izq{color:var(--gris)}
+  .fila .der{font-weight:600;text-align:right}
+  .tag{display:inline-block;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:12px;vertical-align:middle}
+  .tag.ok{background:#e2f2e8;color:var(--verde)}
+  .tag.pag{background:#dcefe4;color:#20744a}
+  .tag.pte{background:#fdeede;color:var(--ocre2)}
+
+  /* Etapas */
+  .etapa-item{background:var(--card);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+  .etapa-item:active{transform:scale(.98)}
+  .enum{background:var(--ocre);color:#fff;font-weight:800;width:38px;height:38px;min-width:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem}
+  .enum.n0{background:var(--azul2)}
+  .einfo{flex:1}
+  .einfo .ruta{font-weight:700;font-size:.92rem;color:var(--azul)}
+  .einfo .meta{font-size:.75rem;color:var(--gris);margin-top:2px}
+  .flecha{color:#c9c4b8;font-size:1.2rem}
+  .kmbar{height:5px;background:#eee;border-radius:3px;margin-top:6px;overflow:hidden}
+  .kmbar div{height:100%;background:var(--ocre);border-radius:3px}
+  .desc{font-size:.88rem;line-height:1.55;color:#444;text-align:justify}
+  .bloque-tit{font-size:.78rem;font-weight:800;color:var(--ocre2);text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px}
+  .rest{padding:10px 0;border-bottom:1px solid #f0ede5}
+  .rest:last-child{border-bottom:none}
+  .rest .rn{font-weight:700;font-size:.9rem}
+  .rest .rd{font-size:.78rem;color:var(--gris);margin-top:2px}
+  .rest .rm{font-size:.76rem;margin-top:3px;color:var(--azul2)}
+  .estrella{color:var(--ocre);font-size:.8rem}
+  .nota{background:#fdf6e9;border-left:4px solid var(--ocre);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.82rem;margin-top:10px;color:#6a5a35}
+
+  /* Costes */
+  select{width:100%;padding:14px;border-radius:var(--radius);border:2px solid var(--azul2);font-size:1rem;background:#fff;color:var(--azul);font-weight:600;margin-bottom:14px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%232c5f8a' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+  .total-box{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;border-radius:var(--radius);padding:20px;text-align:center;margin-bottom:12px}
+  .total-box .cifra{font-size:2.1rem;font-weight:800;color:var(--ocre)}
+  .total-box .lbl{font-size:.78rem;opacity:.85}
+  .mini{font-size:.72rem;color:var(--gris);margin-top:10px;line-height:1.4}
+
+  table{width:100%;border-collapse:collapse;font-size:.8rem}
+  th{text-align:left;color:var(--gris);font-size:.7rem;text-transform:uppercase;padding:6px 4px;border-bottom:2px solid #eee}
+  td{padding:8px 4px;border-bottom:1px solid #f0ede5}
+  td.num{text-align:right;font-weight:600;white-space:nowrap}
+  th.num{text-align:right}
+
+  /* Logística */
+  .persona-log{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0ede5}
+  .persona-log:last-child{border-bottom:none}
+  .avatar{width:36px;height:36px;min-width:36px;border-radius:50%;background:var(--azul2);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+  .pl-nombre{font-weight:700;font-size:.9rem}
+  .pl-via{font-size:.75rem;color:var(--gris)}
+  .pl-fechas{margin-left:auto;text-align:right;font-size:.72rem;color:var(--azul2);font-weight:600;white-space:nowrap}
+
+  /* Material */
+  .check{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0ede5;font-size:.9rem}
+  .check:last-child{border-bottom:none}
+  .check input{width:20px;height:20px;accent-color:var(--verde)}
+  .check.hecho span{text-decoration:line-through;color:#b5b0a4}
+
+  /* Nav inferior */
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -2px 10px rgba(0,0,0,.1);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:none;padding:9px 2px 7px;font-size:.62rem;color:var(--gris);cursor:pointer;font-family:inherit}
+  nav button .nico{display:block;font-size:1.25rem;margin-bottom:2px}
+  nav button.on{color:var(--azul);font-weight:700}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="back" id="btnBack" onclick="volver()">&larr; Volver</button>
+  <h1><span class="concha">&#128330;</span> <span id="hTitulo">Camino de Santiago 2026</span></h1>
+  <div class="sub" id="hSub">Ruta de la Costa Portuguesa &middot; 25 Sept &ndash; 4 Oct 2026</div>
+</header>
+
+<main>
+
+<!-- ============ INICIO ============ -->
+<section id="v-inicio" class="vista activa">
+  <div class="hero">
+    <div class="big">&iexcl;Buen Camino, peregrinos!</div>
+    <div style="font-size:.82rem;opacity:.9;margin-top:4px">Caminha &rarr; Santiago de Compostela</div>
+    <div class="datos">
+      <div><b>8</b>etapas</div>
+      <div><b>160,5</b>km</div>
+      <div><b>16</b>amigos</div>
+      <div><b>9</b>noches</div>
+    </div>
+  </div>
+  <div class="menu">
+    <button class="mbtn" onclick="ir('etapas')"><span class="ico">&#129406;</span><span class="tit">Etapas</span><span class="des">Detalle de las 8 etapas</span></button>
+    <button class="mbtn" onclick="ir('costes')"><span class="ico">&#128176;</span><span class="tit">Costes</span><span class="des">Tu coste personal</span></button>
+    <button class="mbtn" onclick="ir('logistica')"><span class="ico">&#128652;</span><span class="tit">Log&iacute;stica</span><span class="des">C&oacute;mo llega cada uno</span></button>
+    <button class="mbtn" onclick="ir('alojamientos')"><span class="ico">&#127976;</span><span class="tit">Alojamientos</span><span class="des">Hoteles noche a noche</span></button>
+    <button class="mbtn" onclick="ir('material')"><span class="ico">&#127890;</span><span class="tit">Material</span><span class="des">Qu&eacute; llevar en la mochila</span></button>
+    <button class="mbtn" onclick="ir('resumen')"><span class="ico">&#128203;</span><span class="tit">Resumen</span><span class="des">Importes y pagos</span></button>
+  </div>
+</section>
+
+<!-- ============ ETAPAS ============ -->
+<section id="v-etapas" class="vista">
+  <div id="listaEtapas"></div>
+</section>
+
+<section id="v-etapa-detalle" class="vista">
+  <div id="detalleEtapa"></div>
+</section>
+
+<!-- ============ COSTES ============ -->
+<section id="v-costes" class="vista">
+  <select id="selPersona" onchange="pintaCoste()">
+    <option value="">&iquest;Qui&eacute;n eres? Elige tu nombre&hellip;</option>
+  </select>
+  <div id="costeDetalle"></div>
+</section>
+
+<!-- ============ LOGÍSTICA ============ -->
+<section id="v-logistica" class="vista">
+  <div class="card">
+    <h3>&#128652; Furgoneta desde C&oacute;rdoba</h3>
+    <p style="font-size:.85rem;color:#555;line-height:1.5">Salida el <b>viernes 25 de septiembre</b> desde C&oacute;rdoba hasta Caminha (Portugal). &Aacute;lvaro, Andr&eacute;s y Juan enlazan desde Madrid. Regreso el <b>4 de octubre</b>.</p>
+  </div>
+  <div class="card">
+    <h3>&#9992;&#65039; Avi&oacute;n a Santiago + furgoneta</h3>
+    <p style="font-size:.85rem;color:#555;line-height:1.5">Vuelo a Santiago de Compostela y de all&iacute; furgoneta hasta el inicio. Los que se incorporan a mitad de camino (Marcos, Rafa, Javi) vuelan a Santiago y llegan por su cuenta a la etapa correspondiente. Gonzalo se incorpora en Caldas de Reis para las 3 &uacute;ltimas noches.</p>
+  </div>
+  <div class="card">
+    <h3>Plan de cada peregrino</h3>
+    <div id="listaLog"></div>
+  </div>
+  <div class="card">
+    <h3>Ocupaci&oacute;n por noche</h3>
+    <div id="ocupacion"></div>
+  </div>
+</section>
+
+<!-- ============ ALOJAMIENTOS ============ -->
+<section id="v-alojamientos" class="vista">
+  <div id="listaAloj"></div>
+</section>
+
+<!-- ============ MATERIAL ============ -->
+<section id="v-material" class="vista">
+  <div class="card" style="background:#fdf6e9"><p style="font-size:.82rem;color:#6a5a35">Marca lo que ya tengas preparado. La lista se guarda en tu m&oacute;vil.</p></div>
+  <div id="listaMat"></div>
+</section>
+
+<!-- ============ RESUMEN ============ -->
+<section id="v-resumen" class="vista">
+  <div class="total-box">
+    <div class="lbl">COSTE TOTAL DEL GRUPO (alojamientos)</div>
+    <div class="cifra">9.243 &euro;</div>
+    <div class="lbl">9 noches &middot; 16 peregrinos</div>
+  </div>
+  <div class="card">
+    <h3>Coste por persona</h3>
+    <table>
+      <thead><tr><th>Peregrino</th><th>Noches</th><th class="num">Total</th></tr></thead>
+      <tbody id="tablaResumen"></tbody>
+    </table>
+    <p class="mini">Jaime y Javi duermen en habitaci&oacute;n individual (tarifa de hu&eacute;sped solitario). Gonzalo paga adem&aacute;s una habitaci&oacute;n extra en Santiago (130&euro; + 22&euro;, se paga all&iacute;). Importes seg&uacute;n resumen del 31/07/2026. No incluye comidas ni transporte.</p>
+  </div>
+  <div class="card">
+    <h3>Estado de pagos</h3>
+    <div class="fila"><span class="izq">Pontevedra (R&iacute;as Bajas)</span><span class="der"><span class="tag pag">PAGADO 7 JUN</span></span></div>
+    <div class="fila"><span class="izq">Santiago (Hotel Monumento)</span><span class="der"><span class="tag pag">PAGADO 18 JUN</span></span></div>
+    <div class="fila"><span class="izq">Caldas de Reis (Villa Galicia)</span><span class="der"><span class="tag pag">PAGADO 8 JUL</span></span></div>
+    <div class="fila"><span class="izq">Padr&oacute;n (TERRA de Padr&oacute;n)</span><span class="der"><span class="tag pag">PAGADO</span></span></div>
+    <div class="fila"><span class="izq">Hab. extra Gonzalo (Santiago)</span><span class="der"><span class="tag pte">SE PAGA ALL&Iacute;</span></span></div>
+    <div class="fila"><span class="izq">Resto de alojamientos</span><span class="der"><span class="tag ok">RESERVADOS</span></span></div>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button id="n-inicio" class="on" onclick="ir('inicio')"><span class="nico">&#127968;</span>Inicio</button>
+  <button id="n-etapas" onclick="ir('etapas')"><span class="nico">&#129406;</span>Etapas</button>
+  <button id="n-costes" onclick="ir('costes')"><span class="nico">&#128176;</span>Costes</button>
+  <button id="n-logistica" onclick="ir('logistica')"><span class="nico">&#128652;</span>Log&iacute;stica</button>
+  <button id="n-alojamientos" onclick="ir('alojamientos')"><span class="nico">&#127976;</span>Hoteles</button>
+</nav>
+
+<script>
+/* ==================== DATOS ==================== */
+const NOCHES = [
+  {id:'n25', fecha:'V 25 sep', lugar:'Caminha', hotel:'Palacete Villa Idalina', hab:'6 dobles (12 pax)', precio:1231.50, pp:102.63, solo:205.25, estado:'RESERVADO',
+   nota:'Hostal excepcional con piscina y jardines (9,6/10 Booking). A 3 km del centro de Caminha. Desayuno incluido. Sin pago adelantado, se paga all&iacute;. Conf. 5364723417 &middot; cancelaci&oacute;n gratis hasta 17 sep.'},
+  {id:'n26', fecha:'S 26 sep', lugar:'Porto Moug&aacute;s', hotel:'Hotel Talaso Atl&aacute;ntico 4*', hab:'6 habitaciones (12 pax)', precio:1087.00, pp:90.58, solo:181.17, estado:'RESERVADO',
+   nota:'Hotel 4* frente al oc&eacute;ano con spa de talasoterapia y restaurante de marisco. El hotel est&aacute; a unos 6 km del final de etapa: se hace el traslado en coche y al d&iacute;a siguiente se retoma donde se dej&oacute;. Cancelaci&oacute;n hasta 23 sep. Tel. +34 986 385 090.'},
+  {id:'n27', fecha:'D 27 sep', lugar:'A Ramallosa / Baiona', hotel:'Hotel Miramar Playa Am&eacute;rica (Nigr&aacute;n)', hab:'6 habitaciones (12 pax)', precio:800.80, pp:66.73, solo:133.47, estado:'RESERVADO', nota:''},
+  {id:'n28', fecha:'L 28 sep', lugar:'Vigo', hotel:'Attica21 Vigo 4* Superior', hab:'7 habitaciones (14 pax)', precio:998.55, pp:77.81, solo:142.65, estado:'RESERVADO', nota:''},
+  {id:'n29', fecha:'M 29 sep', lugar:'Redondela', hotel:'Pazo Santa Teresa', hab:'8 habitaciones (14 pax)', precio:1320.00, pp:88.85, solo:165.00, estado:'RESERVADO',
+   nota:'Desayuno incluido. Conf. 6751368147. R&uacute;a Pai Crespo 23, Redondela. Tel. +34 623 05 25 07.'},
+  {id:'n30', fecha:'X 30 sep', lugar:'Pontevedra', hotel:'Hotel R&iacute;as Bajas', hab:'7 hab: 6 dobles + 1 triple (15 pax)', precio:1026.00, pp:79.95, solo:146.57, estado:'PAGADO 7 JUN', nota:''},
+  {id:'n1', fecha:'J 1 oct', lugar:'Caldas de Reis', hotel:'Villa Galicia', hab:'5 hab: 4 cu&aacute;druples + 1 triple', precio:770.00, pp:51.33, solo:154.00, estado:'PAGADO 8 JUL',
+   nota:'Dormimos todos en las cu&aacute;druples (caben 16) y Javi duerme solo en la triple. No hay m&aacute;s habitaciones.'},
+  {id:'n2', fecha:'V 2 oct', lugar:'Padr&oacute;n', hotel:'TERRA de Padr&oacute;n + Padr&oacute;n Suites', hab:'5 habitaciones + 1 apartamento', precio:681.00, pp:48.64, solo:97.26, estado:'PAGADO',
+   nota:'Javi duerme en el apartamento de Padr&oacute;n Suites (2 dormitorios) y otro peregrino tambi&eacute;n. TERRA de Padr&oacute;n: 5 hab &times; 112&euro; (Rosal&iacute;a de Castro 14).'},
+  {id:'n3', fecha:'S 3 oct', lugar:'Santiago de Compostela', hotel:'San Francisco Hotel Monumento', hab:'7 hab: 5 dobles + 2 individuales', precio:1328.10, pp:94.86, solo:189.73, estado:'PAGADO 18 JUN',
+   nota:'+1 habitaci&oacute;n adicional para Gonzalo: 130&euro; + 22&euro;. Este &uacute;ltimo importe no est&aacute; pagado, se paga en el hotel.'}
+];
+
+const ETAPAS = [
+  {n:1, dia:'S&aacute;b 26 sep', desde:'Caminha', hasta:'Porto Moug&aacute;s', km:23.5, nocheId:'n26', fin:'Porto Moug&aacute;s / Oia / A Guarda',
+   desc:'La entrada a Galicia por la costa empieza en A Pasaxe (A Guarda). Hemos despedido Portugal en el hermoso municipio de Caminha. A Guarda ha crecido en la falda del imponente castro de Santa Trega, principal valor tur&iacute;stico de esta localidad y uno de los asentamientos prerromanos m&aacute;s impactantes del noroeste peninsular. Nos encaminamos a Oia a lo largo de la l&iacute;nea costera. El oc&eacute;ano, siempre abierto a nuestra izquierda, regal&aacute;ndonos panor&aacute;micas de intensa belleza. Este tramo es pr&aacute;cticamente llano y con apenas sombras. Llegamos al hist&oacute;rico monasterio de Santa Mar&iacute;a de Oia, situado en plena l&iacute;nea litoral. El monasterio form&oacute; parte de la orden del C&iacute;ster. Su estrat&eacute;gico emplazamiento ayud&oacute; a la defensa de la costa, como sucedi&oacute; a mediados del s. XVII, cuando los monjes lograron desbaratar un ataque de la flota turca.',
+   rest:[
+     {n:'Porto dos Barcos', d:'La referencia gastron&oacute;mica de la zona. Pescado y marisco gallego frente al mar. Caro.', r:''},
+     {n:'Restaurante Lugar', d:'Cocina m&aacute;s elaborada que la t&iacute;pica taberna marinera.', r:'4,4 &middot; Bib Gourmand &middot; +34 986 361 754'},
+     {n:'Casa da Henriqueta', d:'Restaurante marinero con pescado y marisco del d&iacute;a.', r:'4,5 &middot; +34 986 613 488'},
+     {n:'O Pe&ntilde;asco', d:'Marisco fresco con vivero propio y vistas al oc&eacute;ano.', r:'4,0 &middot; +34 986 361 565'}]},
+  {n:2, dia:'Dom 27 sep', desde:'Porto Moug&aacute;s', hasta:'A Ramallosa', km:16.0, nocheId:'n27', fin:'A Ramallosa / Baiona',
+   desc:'Dejamos atr&aacute;s el pueblo marinero de Oia y continuamos al pie de los acantilados. Pasamos por las inmediaciones del faro de Cabo Silleiro, extremo sur de la r&iacute;a de Vigo. Ascendemos hasta Baredo por la vieja vereda real, con su n&uacute;cleo rural muy bien conservado. Unos kil&oacute;metros despu&eacute;s llegamos al castillo de Monterreal, hoy convertido en el Parador Nacional de Baiona. Tras el castillo, Baiona: el 1 de marzo de 1493 fue el primer puerto de Europa que recibi&oacute; la noticia del descubrimiento de Am&eacute;rica, pues a ella lleg&oacute; la carabela La Pinta. Baiona es el inicio de la magna r&iacute;a de Vigo, protegida por las Illas C&iacute;es, coraz&oacute;n del Parque Nacional Illas Atl&aacute;nticas. Nos despedimos de Baiona hacia Sabar&iacute;s, cruzamos el r&iacute;o Groba por un puente rom&aacute;nico hasta el bello puente de A Ramallosa. Aqu&iacute; comienza la Foz del R&iacute;o Mi&ntilde;or, marisma de gran riqueza ecol&oacute;gica.',
+   rest:[
+     {n:'Taberna Mendoza', d:'Cocina gallega con arroces de marisco y parrilla frente al mar. Paseo mar&iacute;timo de Baiona.', r:'4,4 &middot; +34 986 357 279'},
+     {n:'Restaurante Rocamar', d:'Marisco con vistas a las Islas C&iacute;es y servicio impecable.', r:'4,5 &middot; +34 986 355 204'},
+     {n:'Paco Dur&aacute;n', d:'Marisquer&iacute;a tradicional con producto fresco del d&iacute;a. Centro de Baiona.', r:'4,4 &middot; +34 986 355 017'}]},
+  {n:3, dia:'Lun 28 sep', desde:'A Ramallosa', hasta:'Vigo', km:21.7, nocheId:'n28', fin:'Vigo (Samil / Casco Vello)',
+   desc:'Entramos en el municipio de Nigr&aacute;n con bellas muestras de arquitectura popular, hist&oacute;ricos pazos y cruceiros. Seguimos por los caminos do Souto y da Rosi&ntilde;a hasta Nigr&aacute;n. Los pazos de Urzaiz y Cea preceden la subida al monte de Sanrom&aacute;n. Por la carretera C-550 entramos en Vigo, la mayor ciudad de Galicia &mdash;300.000 habitantes&mdash;, gran puerto pesquero, urbe din&aacute;mica rodeada de bellas playas. La playa de Sai&aacute;ns marca la entrada en el municipio. Tras las parroquias de San Miguel de Oia y San Salvador de Coruxo, continuamos hasta Samil, playa que es el p&oacute;rtico de la ciudad. Nos detenemos aqu&iacute;, a pie de mar y con las C&iacute;es al fondo.',
+   rest:[
+     {n:'Casa Vella', d:'Terraza marinera con pescado fresco y vinos R&iacute;as Baixas. Casco Vello.', r:'4,6 &middot; +34 986 433 121'},
+     {n:'El Mosquito', d:'Cocina gallega familiar desde 1930. Plaza da Pedra.', r:'4,1 &middot; +34 986 433 570'},
+     {n:'Bitadorna', d:'Cocina de autor con arroces de bogavante y tortilla de bacalao.', r:'4,3 &middot; +34 986 136 951'},
+     {n:'Othilio Bar', d:'Recomendado reservar.', r:'4,6'},
+     {n:'Casa Marco', d:'', r:'4,6'}]},
+  {n:4, dia:'Mar 29 sep', desde:'Vigo', hasta:'Redondela', km:15.4, nocheId:'n29', fin:'Redondela',
+   desc:'La mejor opci&oacute;n para penetrar en Vigo es seguir el cauce del r&iacute;o Lagares, que desemboca en Samil. Su paseo fluvial nos permitir&aacute; disfrutar de humedales, flora y fauna. Nos dirigimos a As Travesas y enlazamos con el paseo de Alfonso XII. En las inmediaciones del antiguo castillo de San Sebasti&aacute;n resiste un tramo genuino de la entrada al desaparecido recinto amurallado de Vigo: la puerta de Falperra, vecina de la r&uacute;a de Santiago. Bajamos hacia el hist&oacute;rico barrio marinero de O Berb&eacute;s. Saldremos por el barrio de Teis &mdash;en el alto del Monte da Gu&iacute;a tendremos un gran mirador&mdash;, atravesamos Paradela, Rande y Portela, hasta llegar a Redondela, donde esta ruta confluye con el Camino Portugu&eacute;s del interior.',
+   rest:[
+     {n:'Restaurante Lemos', d:'Marisquer&iacute;a premium con choco frito y mariscadas de la R&iacute;a de Vigo.', r:'4,4 &middot; +34 616 062 347'},
+     {n:'Restaurante Vilarosa', d:'Cocina atl&aacute;ntica con terraza-jard&iacute;n y vistas a la R&iacute;a de Vigo.', r:'4,1 &middot; +34 986 404 272'},
+     {n:'Casa Mucha', d:'Cocina casera gallega famosa por su choco de Redondela. Praza Santiago Ap&oacute;stol.', r:'4,3 &middot; +34 986 404 288'},
+     {n:'Avenida Arcade', d:'Marisco.', r:'4,4'},
+     {n:'O Tarrastal', d:'', r:'4,4'}]},
+  {n:5, dia:'Mi&eacute; 30 sep', desde:'Redondela', hasta:'Pontevedra', km:19.8, nocheId:'n30', fin:'Pontevedra (Centro Hist&oacute;rico)',
+   desc:'A la salida de Redondela se encuentra la Capilla de As Angustias. Entramos en Cesantes. A nuestra izquierda, la impresionante r&iacute;a de Vigo: las Illas de San Sim&oacute;n, los restos de los galeones de la batalla de Rande (1702) y el puente de Rande al fondo. Llegamos a Arcade y atravesamos el hist&oacute;rico puente medieval de Pontesampaio, sobre el r&iacute;o Verdugo. Comienza el municipio de Pontevedra. Recorremos Ponte Sampaio y continuamos por evocadores caminos empedrados, con tramos de la V&iacute;a romana XIX. Nos acercamos a Pontevedra a trav&eacute;s de Boullosa y Santa Marta. La calle Otero Pedrayo nos conduce al santuario de la Virxe Peregrina, r&uacute;a Soportales, Praza do Teucro y R&uacute;a Real. El imponente centro hist&oacute;rico nos aguarda.',
+   rest:[
+     {n:'Casa Fidel O Pulpeiro', d:'Pulper&iacute;a m&iacute;tica con m&aacute;s de 50 a&ntilde;os sirviendo pulpo &aacute; feira. R&uacute;a San Nicol&aacute;s 7.', r:'4,3 &middot; +34 986 851 234'},
+     {n:'Eirado da Le&ntilde;a', d:'Alta cocina gallega, men&uacute;s degustaci&oacute;n del chef I&ntilde;aki Bretal. Praza da Le&ntilde;a 3.', r:'4,5 &middot; 1&#11088; Michelin &middot; +34 986 860 225'},
+     {n:'Los Castellanos', d:'Cocina tradicional con empanada, xoubas y men&uacute; del d&iacute;a. R&uacute;a da Oliva 23.', r:'4,0 &middot; +34 986 171 568'},
+     {n:'Casa Rom&aacute;n', d:'', r:'4,3'}]},
+  {n:6, dia:'Jue 1 oct', desde:'Pontevedra', hasta:'Caldas de Reis', km:21.1, nocheId:'n1', fin:'Caldas de Reis (Villa termal)',
+   desc:'Salimos de Pontevedra por la R&uacute;a da Santi&ntilde;a, cruzando el r&iacute;o L&eacute;rez por el puente de O Burgo. Bordeamos la marisma de A Xunqueira de Alba. Ascendemos hasta Pontecabras y la iglesia de Santa Mar&iacute;a de Alba. En Guxilde hizo un alto el arzobispo Gelm&iacute;rez en su camino de Braga a Compostela. Pasada la capilla de San Caetano nos esperan los frondosos bosques de Reir&iacute;s. Entramos en Barro, despu&eacute;s en Valb&oacute;n con sus interesantes cruceiros. Los lugares de A Seca y Briallos nos dirigen a Caldas de Reis, villa termal, la Aquae Celenis romana citada en el Itinerario de Antonino (s. III), ba&ntilde;ada por los r&iacute;os Umia y Berma&ntilde;a. La fuente de aguas termales da nombre a la villa desde &eacute;poca romana.',
+   rest:[
+     {n:'Mes&oacute;n Berma&ntilde;a', d:'Cocina gallega familiar con mariscos frescos y ambiente acogedor.', r:'4,3 &middot; +34 986 540 898'},
+     {n:'Convido', d:'Vinoteca-restaurante con pescado fresco y carnes regionales. R&uacute;a Loureiros.', r:'4,3 &middot; +34 986 540 181'},
+     {n:'O Cruceiro', d:'Restaurante con terraza amplia, ideal para grupos.', r:'4,1 &middot; +34 986 530 022'}]},
+  {n:7, dia:'Vie 2 oct', desde:'Caldas de Reis', hasta:'Padr&oacute;n', km:18.6, nocheId:'n2', fin:'Padr&oacute;n (Cuna jacobea)',
+   desc:'La salida de Caldas se lleva a cabo por la N-550 pero inmediatamente nos incorporamos a un bello camino. Ascenso hasta Santa Mar&iacute;a de Carracedo. Empieza el municipio de Valga. O Pino da paso al monte Castelo, profundos bosques ba&ntilde;ados por el r&iacute;o Valga. Desde el mirador de Pino Manso obtendremos una amplia vista del valle del r&iacute;o Ulla. La ruta transita por el barrio m&aacute;s antiguo de Pontecesures. Cruzamos el puente sobre el Ulla (de origen romano) que separa Pontevedra y A Coru&ntilde;a. Comienza el municipio de Padr&oacute;n, cuna de la tradici&oacute;n jacobea, hermosa localidad ba&ntilde;ada por el r&iacute;o Sar. En la iglesia de Santiago de Padr&oacute;n se guarda O Pedr&oacute;n.',
+   rest:[
+     {n:'A Casa dos Mart&iacute;nez', d:'Bistr&oacute; gallego con marisco fresco y cocina de mercado. R&uacute;a Longa 7.', r:'4,3 &middot; +34 981 810 577'},
+     {n:'Chef Rivera', d:'Alta cocina gallega con los c&eacute;lebres pimientos de Padr&oacute;n. Calle Enlace 7.', r:'4,0 &middot; +34 981 810 413'},
+     {n:'O Alpendre', d:'Asador con pulpo, pimientos de Padr&oacute;n y churrasco. Plaza de Castro.', r:'4,3 &middot; +34 679 190 967'}]},
+  {n:8, dia:'S&aacute;b 3 oct', desde:'Padr&oacute;n', hasta:'Santiago', km:24.4, nocheId:'n3', fin:'Santiago de Compostela',
+   desc:'Salimos por la calle Dores, cruzamos el r&iacute;o Sar y llegamos a Iria Flavia, ciudad romana y sede episcopal hasta el s. XI. Pasamos ante la Fundaci&oacute;n Camilo Jos&eacute; Cela. El valle del Sar nutre aldeas como A Pousa, O Souto y Cambelas. Llegamos al santuario de A Escravitude. Descendemos hasta A Angueira de Suso. En O Milladoiro &mdash;el humilladoiro, donde los peregrinos se arrodillaban al ver la catedral&mdash; ya se respira Compostela. Accedemos por A Rocha y la Ponte Vella sobre el r&iacute;o Sar. La ruta se interna en el casco hist&oacute;rico por A Porta Faxeira y la R&uacute;a do Franco. La entrada tradicional a la catedral se lleva a cabo por la Praza das Prater&iacute;as.',
+   rest:[
+     {n:'A Tafona', d:'Cocina de autor con producto de mercado, chef Luc&iacute;a Freitas. A 500 m de la Catedral.', r:'4,4 &middot; 1&#11088; Michelin &middot; +34 981 562 314'},
+     {n:'Don Quijote', d:'Marisquer&iacute;a de referencia con vivero propio y 30 a&ntilde;os de historia. A 300 m de la Catedral.', r:'4,2 &middot; Michelin Selected &middot; +34 981 586 859'},
+     {n:'Casa Felisa', d:'Cocina tradicional con terraza-jard&iacute;n y producto de temporada. A 150 m de la Catedral.', r:'4,2 &middot; +34 981 582 602'}]}
+];
+
+// noches que paga cada uno + tarifa (pp = compartida, solo = individual)
+const PERSONAS = [
+  {n:'&Aacute;lvaro',   lleg:'25 sep', sal:'4 oct',  via:'AVE + furgo C&oacute;rdoba (desde Madrid)', noches:['n25','n26','n27','n28','n29','n30','n1','n2','n3'], tarifa:'pp', total:701.38},
+  {n:'Andr&eacute;s',   lleg:'25 sep', sal:'30 sep', via:'Furgo C&oacute;rdoba (desde Madrid)', noches:['n25','n26','n27','n28','n29'], tarifa:'pp', total:426.60},
+  {n:'&Aacute;ngel',    lleg:'25 sep', sal:'4 oct',  via:'Furgo C&oacute;rdoba', noches:['n25','n26','n27','n28','n29','n30','n1','n2','n3'], tarifa:'pp', total:701.38},
+  {n:'Antonio',  lleg:'25 sep', sal:'4 oct',  via:'Avi&oacute;n (Santiago) + furgo Santiago', noches:['n25','n26','n27','n28','n29','n30','n1','n2','n3'], tarifa:'pp', total:701.38},
+  {n:'Baldomero',lleg:'25 sep', sal:'30 sep', via:'Furgo C&oacute;rdoba', noches:['n25','n26','n27','n28','n29'], tarifa:'pp', total:426.60},
+  {n:'Chen',     lleg:'28 sep', sal:'4 oct',  via:'Coche propio', noches:['n28','n29','n30','n1','n2','n3'], tarifa:'pp', total:441.44},
+  {n:'Fede',     lleg:'25 sep', sal:'4 oct',  via:'Furgo C&oacute;rdoba', noches:['n25','n26','n27','n28','n29','n30','n1','n2','n3'], tarifa:'pp', total:701.38},
+  {n:'Jaime',    lleg:'25 sep', sal:'30 sep', via:'Avi&oacute;n (Santiago) + furgo Santiago', noches:['n25','n26','n27','n28','n29'], tarifa:'solo', total:827.54},
+  {n:'Javi',     lleg:'30 sep', sal:'4 oct',  via:'Avi&oacute;n (Santiago) + por su cuenta', noches:['n30','n1','n2','n3'], tarifa:'solo', total:587.56},
+  {n:'Ruli',     lleg:'25 sep', sal:'4 oct',  via:'Furgo C&oacute;rdoba', noches:['n25','n26','n27','n28','n29','n30','n1','n2','n3'], tarifa:'pp', total:701.38},
+  {n:'Manolo',   lleg:'25 sep', sal:'4 oct',  via:'Avi&oacute;n (Santiago) + furgo Santiago', noches:['n25','n26','n27','n28','n29','n30','n1','n2','n3'], tarifa:'pp', total:701.38},
+  {n:'Marcos',   lleg:'29 sep', sal:'4 oct',  via:'Avi&oacute;n (Santiago) + por su cuenta', noches:['n29','n30','n1','n2','n3'], tarifa:'pp', total:363.63},
+  {n:'Rafa',     lleg:'30 sep', sal:'4 oct',  via:'Avi&oacute;n (Santiago) + por su cuenta', noches:['n29','n30','n1','n2','n3'], tarifa:'pp', total:363.63},
+  {n:'Sebasti&aacute;n',lleg:'25 sep', sal:'4 oct', via:'Avi&oacute;n (Santiago) + furgo Santiago', noches:['n25','n26','n27','n28','n29','n30','n1','n2','n3'], tarifa:'pp', total:701.38},
+  {n:'Juan',     lleg:'25 sep', sal:'4 oct',  via:'Furgo C&oacute;rdoba (desde Madrid)', noches:['n25','n26','n27','n28','n29','n30','n1','n2','n3'], tarifa:'pp', total:701.38},
+  {n:'Gonzalo',  lleg:'1 oct',  sal:'4 oct',  via:'Se incorpora en Caldas de Reis', noches:['n1','n2','n3'], tarifa:'pp', total:194.83,
+   extra:'Habitaci&oacute;n adicional en Santiago: 130&euro; + 22&euro; (no pagado, se paga en el hotel).'}
+];
+
+const MATERIAL = {
+  'Ropa':['Sombrero impermeable','Pa&ntilde;uelo para el cuello','Poncho de pl&aacute;stico','Polares','Cazadora impermeable','Pantalones desmontables','Zapatillas de trekking'],
+  'Equipo':['Linterna','Mochila ajustable a cintura','Cubremochilas impermeable','Cinta americana','Bast&oacute;n','Libreta + bol&iacute;grafos'],
+  'Salud':['Ibuprofeno','Vaselina','Agujas hipod&eacute;rmicas','Desinfectante','Gasas','Tijeras / pinzas','Esparadrapo'],
+  'Documentaci&oacute;n':['DNI','Tarjeta sanitaria','Pl&aacute;stico herm&eacute;tico para documentos']
+};
+
+/* ==================== NAVEGACIÓN ==================== */
+const TITULOS = {inicio:['Camino de Santiago 2026','Ruta de la Costa Portuguesa &middot; 25 Sept &ndash; 4 Oct 2026'],
+  etapas:['Etapas','8 etapas &middot; 160,5 km'], 'etapa-detalle':['Etapa','Detalle'],
+  costes:['Costes','Tu coste de alojamiento'], logistica:['Log&iacute;stica','C&oacute;mo llega y vuelve cada uno'],
+  alojamientos:['Alojamientos','9 noches &middot; Caminha &rarr; Santiago'], material:['Material','Equipamiento recomendado'],
+  resumen:['Resumen de importes','Actualizado 31 jul 2026']};
+let vistaActual='inicio', vistaAnterior='inicio';
+
+function ir(v, guardaHist=true){
+  vistaAnterior = (v==='etapa-detalle') ? vistaActual : 'inicio';
+  document.querySelectorAll('.vista').forEach(x=>x.classList.remove('activa'));
+  document.getElementById('v-'+v).classList.add('activa');
+  document.getElementById('hTitulo').innerHTML = TITULOS[v][0];
+  document.getElementById('hSub').innerHTML = TITULOS[v][1];
+  document.getElementById('btnBack').style.display = v==='inicio' ? 'none' : 'inline-block';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+  const nb = document.getElementById('n-'+(v==='etapa-detalle'?'etapas':v));
+  if(nb) nb.classList.add('on');
+  vistaActual=v;
+  window.scrollTo(0,0);
+  if(guardaHist){ try{ if(location.hash!=='#'+v) location.hash=v; }catch(e){} }
+}
+function volver(){ ir(vistaActual==='etapa-detalle' ? 'etapas' : 'inicio'); }
+window.onhashchange = () => {
+  const v = location.hash.slice(1) || 'inicio';
+  if(TITULOS[v] && v!==vistaActual) ir(v, false);
+};
+
+/* ==================== RENDER ==================== */
+const eur = x => x.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' &euro;';
+const noche = id => NOCHES.find(x=>x.id===id);
+
+// ETAPAS
+function pintaEtapas(){
+  let h = `<div class="etapa-item" onclick="detalle(0)">
+    <div class="enum n0">0</div>
+    <div class="einfo"><div class="ruta">Llegada a Caminha</div>
+    <div class="meta">Vie 25 sep &middot; Noche en Palacete Villa Idalina</div></div>
+    <div class="flecha">&rsaquo;</div></div>`;
+  ETAPAS.forEach(e=>{
+    h += `<div class="etapa-item" onclick="detalle(${e.n})">
+      <div class="enum">${e.n}</div>
+      <div class="einfo"><div class="ruta">${e.desde} &rarr; ${e.hasta}</div>
+      <div class="meta">${e.dia} &middot; ${e.km.toLocaleString('es-ES')} km</div>
+      <div class="kmbar"><div style="width:${(e.km/24.4*100).toFixed(0)}%"></div></div></div>
+      <div class="flecha">&rsaquo;</div></div>`;
+  });
+  document.getElementById('listaEtapas').innerHTML = h;
+}
+
+function detalle(n){
+  let h='';
+  if(n===0){
+    const a = noche('n25');
+    h = `<div class="card"><h3>Viernes 25 de septiembre</h3>
+      <p class="desc">D&iacute;a de llegada a <b>Caminha</b> (Portugal), punto de partida del Camino. Los de la furgoneta salen de C&oacute;rdoba; &Aacute;lvaro, Andr&eacute;s y Juan enlazan desde Madrid; Antonio, Jaime, Manolo y Sebasti&aacute;n vuelan a Santiago y bajan en furgoneta.</p></div>
+      ${cardAloj(a)}`;
+    TITULOS['etapa-detalle']=['Noche 0: Caminha','Vie 25 sep &middot; Llegada'];
+  } else {
+    const e = ETAPAS[n-1], a = noche(e.nocheId);
+    h = `<div class="card">
+      <div style="display:flex;gap:14px;text-align:center;margin-bottom:12px">
+        <div style="flex:1"><b style="font-size:1.2rem;color:var(--azul)">${e.km.toLocaleString('es-ES')}</b><div style="font-size:.68rem;color:var(--gris)">KM</div></div>
+        <div style="flex:1"><b style="font-size:1.2rem;color:var(--azul)">${e.dia.split(' ')[0]}</b><div style="font-size:.68rem;color:var(--gris)">${e.dia.split(' ').slice(1).join(' ').toUpperCase()}</div></div>
+        <div style="flex:1"><b style="font-size:1.2rem;color:var(--azul)">${n}/8</b><div style="font-size:.68rem;color:var(--gris)">ETAPA</div></div>
+      </div>
+      <div style="font-size:.8rem;color:var(--gris);margin-bottom:10px">Fin de etapa: <b style="color:var(--texto)">${e.fin}</b></div>
+      <p class="desc">${e.desc}</p></div>
+      ${cardAloj(a)}
+      <div class="bloque-tit">&#127860; Restaurantes recomendados</div><div class="card">`;
+    e.rest.forEach(r=>{ h += `<div class="rest"><div class="rn">${r.n}</div>${r.d?`<div class="rd">${r.d}</div>`:''}${r.r?`<div class="rm"><span class="estrella">&#9733;</span> ${r.r}</div>`:''}</div>`; });
+    h += `</div>`;
+    TITULOS['etapa-detalle']=[`Etapa ${n}: ${e.desde} &rarr; ${e.hasta}`, `${e.dia} &middot; ${e.km.toLocaleString('es-ES')} km`];
+  }
+  document.getElementById('detalleEtapa').innerHTML = h;
+  ir('etapa-detalle');
+}
+
+function cardAloj(a){
+  const tag = a.estado.startsWith('PAGADO') ? `<span class="tag pag">${a.estado}</span>` : `<span class="tag ok">${a.estado}</span>`;
+  return `<div class="bloque-tit">&#127976; Alojamiento</div>
+  <div class="card"><h3>${a.hotel} ${tag}</h3>
+    <div class="fila"><span class="izq">Lugar</span><span class="der">${a.lugar}</span></div>
+    <div class="fila"><span class="izq">Habitaciones</span><span class="der">${a.hab}</span></div>
+    <div class="fila"><span class="izq">Precio total</span><span class="der">${eur(a.precio)}</span></div>
+    <div class="fila"><span class="izq">Por persona (compartiendo)</span><span class="der">${eur(a.pp)}</span></div>
+    <div class="fila"><span class="izq">Habitaci&oacute;n individual</span><span class="der">${eur(a.solo)}</span></div>
+    ${a.nota?`<div class="nota">${a.nota}</div>`:''}</div>`;
+}
+
+// COSTES
+function pintaSelector(){
+  const s = document.getElementById('selPersona');
+  PERSONAS.forEach((p,i)=>{ const o=document.createElement('option'); o.value=i; o.innerHTML=p.n; s.appendChild(o); });
+  pintaCoste();
+}
+function pintaCoste(){
+  const i = document.getElementById('selPersona').value;
+  const box = document.getElementById('costeDetalle');
+  if(i===''){
+    box.innerHTML = `<div class="card"><h3>Coste medio del grupo</h3>
+      <p style="font-size:.85rem;color:#555;line-height:1.5">Elige tu nombre arriba para ver tu coste exacto seg&uacute;n tus noches y tipo de habitaci&oacute;n. El camino completo (9 noches compartiendo habitaci&oacute;n) cuesta <b>701,38 &euro;</b> en alojamientos.</p></div>`;
+    return;
+  }
+  const p = PERSONAS[i];
+  let filas='', suma=0;
+  p.noches.forEach(id=>{
+    const a = noche(id);
+    const imp = p.tarifa==='solo' ? a.solo : a.pp;
+    suma += imp;
+    filas += `<div class="fila"><span class="izq">${a.fecha} &middot; ${a.lugar}</span><span class="der">${eur(imp)}</span></div>`;
+  });
+  box.innerHTML = `
+    <div class="total-box"><div class="lbl">TU COSTE DE ALOJAMIENTO</div>
+      <div class="cifra">${eur(p.total)}</div>
+      <div class="lbl">${p.noches.length} noches &middot; ${p.tarifa==='solo'?'habitaci&oacute;n individual':'habitaci&oacute;n compartida'}</div></div>
+    <div class="card"><h3>Desglose por noche</h3>${filas}
+      <div class="fila" style="border-top:2px solid var(--azul);margin-top:4px"><span class="izq"><b>TOTAL</b></span><span class="der" style="color:var(--azul)">${eur(p.total)}</b></span></div>
+      ${p.extra?`<div class="nota">${p.extra}</div>`:''}
+      <p class="mini">Llegada ${p.lleg} &middot; salida ${p.sal} &middot; ${p.via}. Importes del resumen oficial (31/07/2026). No incluye comidas, transporte ni extras.</p></div>`;
+}
+
+// LOGÍSTICA
+function pintaLog(){
+  let h='';
+  PERSONAS.forEach(p=>{
+    const ini = p.n.replace(/&[^;]+;/g,'A').substring(0,2).toUpperCase();
+    h += `<div class="persona-log"><div class="avatar">${p.n.startsWith('&')?p.n.match(/&([A-Za-z])/)[1].toUpperCase()+p.n.split(';')[1][0]:ini}</div>
+      <div><div class="pl-nombre">${p.n}</div><div class="pl-via">${p.via}</div></div>
+      <div class="pl-fechas">${p.lleg} &rarr;<br>${p.sal}</div></div>`;
+  });
+  document.getElementById('listaLog').innerHTML = h;
+  const tot = {n25:11,n26:11,n27:11,n28:12,n29:14,n30:12,n1:13,n2:13,n3:13};
+  let o='';
+  NOCHES.forEach(a=>{ o += `<div class="fila"><span class="izq">${a.fecha} &middot; ${a.lugar}</span><span class="der">${tot[a.id]} peregrinos</span></div>`; });
+  document.getElementById('ocupacion').innerHTML = o;
+}
+
+// ALOJAMIENTOS
+function pintaAloj(){
+  let h='';
+  NOCHES.forEach((a,idx)=>{
+    const tag = a.estado.startsWith('PAGADO') ? `<span class="tag pag">${a.estado}</span>` : `<span class="tag ok">${a.estado}</span>`;
+    h += `<div class="card"><h3>Noche ${idx} &middot; ${a.fecha} &mdash; ${a.lugar}</h3>
+      <div style="margin-bottom:6px"><b style="font-size:.95rem">${a.hotel}</b> ${tag}</div>
+      <div class="fila"><span class="izq">Habitaciones</span><span class="der">${a.hab}</span></div>
+      <div class="fila"><span class="izq">Precio total</span><span class="der">${eur(a.precio)}</span></div>
+      <div class="fila"><span class="izq">Por persona / individual</span><span class="der">${eur(a.pp)} / ${eur(a.solo)}</span></div>
+      ${a.nota?`<div class="nota">${a.nota}</div>`:''}</div>`;
+  });
+  document.getElementById('listaAloj').innerHTML = h;
+}
+
+// MATERIAL (checklist con memoria local en la sesión)
+let checks = {};
+try{ checks = JSON.parse(localStorage.getItem('camino_checks')||'{}'); }catch(e){ checks={}; }
+function pintaMaterial(){
+  let h='';
+  const icons = {'Ropa':'&#128085;','Equipo':'&#127890;','Salud':'&#128138;','Documentaci&oacute;n':'&#128196;'};
+  for(const cat in MATERIAL){
+    h += `<div class="card"><h3>${icons[cat]||''} ${cat}</h3>`;
+    MATERIAL[cat].forEach((item,j)=>{
+      const key = cat+'_'+j, on = checks[key]?'checked':'';
+      h += `<label class="check ${on?'hecho':''}"><input type="checkbox" ${on} onchange="marca('${key}',this)"><span>${item}</span></label>`;
+    });
+    h += `</div>`;
+  }
+  document.getElementById('listaMat').innerHTML = h;
+}
+function marca(key, el){
+  checks[key] = el.checked;
+  el.parentElement.classList.toggle('hecho', el.checked);
+  try{ localStorage.setItem('camino_checks', JSON.stringify(checks)); }catch(e){}
+}
+
+// RESUMEN
+function pintaResumen(){
+  let h='';
+  [...PERSONAS].sort((a,b)=>b.total-a.total).forEach(p=>{
+    h += `<tr><td>${p.n}${p.tarifa==='solo'?' <span style="font-size:.65rem;color:var(--ocre2)">(indiv.)</span>':''}</td><td>${p.noches.length}</td><td class="num">${eur(p.total)}</td></tr>`;
+  });
+  document.getElementById('tablaResumen').innerHTML = h;
+}
+
+/* init */
+pintaEtapas(); pintaSelector(); pintaLog(); pintaAloj(); pintaMaterial(); pintaResumen();
+if(location.hash && TITULOS[location.hash.slice(1)]) ir(location.hash.slice(1), false);
+</script>
+</body>
+</html>
